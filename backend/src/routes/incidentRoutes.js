@@ -7,30 +7,53 @@ import {
   deleteIncident,
   getStats
 } from '../controllers/incidentController.js';
-import { addComment, getCommentsByIncident } from '../controllers/commentController.js';
+import {
+  addComment,
+  getCommentsByIncident,
+  updateComment,
+  deleteComment
+} from '../controllers/commentController.js';
 import { protect, admin } from '../middlewares/authMiddleware.js';
-import { incidentValidation, validateRequest } from '../middlewares/validators.js';
+import {
+  incidentValidation,
+  updateIncidentValidation,
+  commentValidation,
+  mongoIdParamValidation,
+  validateRequest
+} from '../middlewares/validators.js';
 
 const router = express.Router();
 
-// --- Middleware de Protección Global ---
-// Aplica la verificación de Token JWT a TODAS las rutas definidas abajo.
-// Si no hay token válido, el usuario no pasa de aca.
+// Todas las rutas de reclamos y comentarios requieren autenticación JWT
 router.use(protect);
 
-// --- Rutas de Estadísticas (Solo Admin) ---
+// Estadísticas (va antes de /:id para evitar conflictos de ruteo)
 router.get('/stats', admin, getStats);
 
-// --- Rutas de Reclamos (CRUD Principal) ---
+// Reclamos
 router.post('/', incidentValidation, validateRequest, createIncident);
 router.get('/', getIncidents);
-router.get('/:id', getIncidentById);
-router.put('/:id', updateIncident);
-router.delete('/:id', deleteIncident);
+router.get('/:id', mongoIdParamValidation('id'), validateRequest, getIncidentById);
+router.put('/:id', mongoIdParamValidation('id'), updateIncidentValidation, validateRequest, updateIncident);
+router.delete('/:id', mongoIdParamValidation('id'), validateRequest, deleteIncident);
 
-// --- Rutas de Comentarios ---
-// Gestión de comentarios dentro de un reclamo específico
-router.post('/:id/comments', addComment);
-router.get('/:id/comments', getCommentsByIncident);
+// Comentarios dentro de un reclamo
+router.post('/:id/comments', mongoIdParamValidation('id'), commentValidation, validateRequest, addComment);
+router.get('/:id/comments', mongoIdParamValidation('id'), validateRequest, getCommentsByIncident);
+router.put(
+  '/:id/comments/:commentId',
+  mongoIdParamValidation('id'),
+  mongoIdParamValidation('commentId'),
+  commentValidation,
+  validateRequest,
+  updateComment
+);
+router.delete(
+  '/:id/comments/:commentId',
+  mongoIdParamValidation('id'),
+  mongoIdParamValidation('commentId'),
+  validateRequest,
+  deleteComment
+);
 
 export default router;

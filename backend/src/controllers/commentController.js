@@ -1,40 +1,57 @@
-import Comment from '../models/Comment.js';
+import commentService from '../services/commentService.js';
 
-// @desc    Agregar un nuevo comentario a un reclamo
-// @route   POST /api/incidents/:id/comments
-// @access  Privado (Cualquier usuario logueado)
-export const addComment = async (req, res) => {
+export const addComment = async (req, res, next) => {
   try {
-    const { text } = req.body;
-    const { id: incidentId } = req.params;
-
-    const comment = await Comment.create({
-      text,
-      incident: incidentId,
-      author: req.user._id
-    });
-
-    await comment.populate('author', 'name email');
-
+    const comment = await commentService.addComment(
+      req.params.id,
+      req.body.text,
+      req.user.role,
+      req.user._id
+    );
     res.status(201).json(comment);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 };
 
-// @desc    Obtener todos los comentarios de un reclamo específico
-// @route   GET /api/incidents/:id/comments
-// @access  Privado
-export const getCommentsByIncident = async (req, res) => {
+export const getCommentsByIncident = async (req, res, next) => {
   try {
-    const { id: incidentId } = req.params;
-    
-    const comments = await Comment.find({ incident: incidentId })
-      .populate('author', 'name email')
-      .sort({ createdAt: -1 });
-
+    const comments = await commentService.getCommentsByIncident(
+      req.params.id,
+      req.user.role,
+      req.user._id
+    );
     res.json(comments);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
+  }
+};
+
+export const updateComment = async (req, res, next) => {
+  try {
+    const comment = await commentService.updateComment(
+      req.params.id,
+      req.params.commentId,
+      req.body.text,
+      req.user.role,
+      req.user._id
+    );
+    res.json(comment);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteComment = async (req, res, next) => {
+  try {
+    const result = await commentService.deleteComment(
+      req.params.id,
+      req.params.commentId,
+      req.user.role,
+      req.user._id
+    );
+    res.json(result);
+  } catch (error) {
+    next(error);
   }
 };

@@ -5,11 +5,8 @@ import { registerValidation, loginValidation, validateRequest } from '../middlew
 
 const router = express.Router();
 
-// --- Rutas Públicas de Autenticación ---
 router.post('/register', registerValidation, validateRequest, register);
 router.post('/login', loginValidation, validateRequest, login);
-
-// --- Rutas Privadas ---
 router.get('/me', protect, getCurrentUser);
 
 export default router;

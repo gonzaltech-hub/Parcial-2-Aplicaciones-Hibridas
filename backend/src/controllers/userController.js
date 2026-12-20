@@ -1,32 +1,45 @@
-import User from '../models/User.js';
+import userService from '../services/userService.js';
 
-// @desc    Obtener todos los usuarios registrados
-// @route   GET /api/users
-// @access  Privado (Solo Admin)
 export const getAllUsers = async (req, res, next) => {
   try {
-    // Buscamos todos los usuarios pero excluimos la contraseña por seguridad
-    const users = await User.find().select('-password');
+    const users = await userService.getAllUsers();
     res.json(users);
   } catch (error) {
-    res.status(500);
     next(error);
   }
 };
 
-// @desc    Obtener un usuario específico por ID
-// @route   GET /api/users/:id
-// @access  Privado (Solo Admin)
 export const getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id).select('-password');
-    
-    if (!user) {
-      res.status(404);
-      throw new Error('Usuario no encontrado');
-    }
-    
+    const user = await userService.getUserById(req.params.id);
     res.json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createUser = async (req, res, next) => {
+  try {
+    const user = await userService.createUser(req.body);
+    res.status(201).json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateUser = async (req, res, next) => {
+  try {
+    const user = await userService.updateUser(req.params.id, req.body);
+    res.json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteUser = async (req, res, next) => {
+  try {
+    const result = await userService.deleteUser(req.params.id, req.user._id);
+    res.json(result);
   } catch (error) {
     next(error);
   }

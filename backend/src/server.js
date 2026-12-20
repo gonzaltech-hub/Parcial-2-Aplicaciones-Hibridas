@@ -7,34 +7,42 @@ import incidentRoutes from './routes/incidentRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
-// Cargar variables de entorno
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Conectar a la Base de Datos
 connectDB();
 
-// --- Middlewares Globales ---
-app.use(cors());
+// Configuración de CORS según entorno
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:3000'];
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// --- Definición de Rutas ---
 app.use('/api/auth', authRoutes);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/users', userRoutes);
 
-// Endpoint de prueba (Health check) para ver si la API responde
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'La API de FixIt está funcionando correctamente' });
+  res.json({
+    status: 'ok',
+    message: 'La API de FixIt está funcionando correctamente'
+  });
 });
 
-// Middleware de manejo de errores
+// Middleware para rutas inexistentes (404)
+app.use((req, res) => {
+  res.status(404).json({ message: `Ruta no encontrada: ${req.originalUrl}` });
+});
+
 app.use(errorHandler);
 
-// Iniciar el servidor
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en el puerto ${PORT}`);
 });

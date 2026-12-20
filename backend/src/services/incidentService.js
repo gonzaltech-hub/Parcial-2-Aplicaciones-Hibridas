@@ -1,9 +1,20 @@
 import Incident from '../models/Incident.js';
+import Comment from '../models/Comment.js';
 
 class IncidentService {
+  createError(message, statusCode) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+  }
+
   async createIncident(incidentData, userId) {
+    const { title, description, location, priority } = incidentData;
     const incident = await Incident.create({
-      ...incidentData,
+      title,
+      description,
+      location,
+      priority,
       createdBy: userId
     });
 
@@ -35,12 +46,12 @@ class IncidentService {
       .populate('updatedBy', 'name email');
 
     if (!incident) {
-      throw new Error('Reclamo no encontrado');
+      throw this.createError('Reclamo no encontrado', 404);
     }
 
     // Verificación de seguridad: Inquilino solo ve lo suyo
     if (userRole === 'Inquilino' && incident.createdBy._id.toString() !== userId.toString()) {
-      throw new Error('No tienes permiso para ver este reclamo');
+      throw this.createError('No tienes permiso para ver este reclamo', 403);
     }
 
     return incident;
@@ -50,46 +61,52 @@ class IncidentService {
     const incident = await Incident.findById(incidentId);
 
     if (!incident) {
-      throw new Error('Reclamo no encontrado');
+      throw this.createError('Reclamo no encontrado', 404);
     }
 
     // Verificación de permisos
     if (userRole === 'Inquilino' && incident.createdBy.toString() !== userId.toString()) {
-      throw new Error('No tienes permiso para editar este reclamo');
+      throw this.createError('No tienes permiso para editar este reclamo', 403);
     }
 
-    // Lógica de actualización según rol
+    // Lógica de actualización según rol evitando asignación masiva
     if (userRole === 'Inquilino') {
-      // Inquilino solo puede actualizar datos básicos
       const { title, description, location, priority } = updateData;
-      incident.title = title || incident.title;
-      incident.description = description || incident.description;
-      incident.location = location || incident.location;
-      incident.priority = priority || incident.priority;
+      if (title !== undefined) incident.title = title;
+      if (description !== undefined) incident.description = description;
+      if (location !== undefined) incident.location = location;
+      if (priority !== undefined) incident.priority = priority;
     } else {
-      // Admin puede actualizar todo (incluyendo estado y notas)
-      Object.assign(incident, updateData);
+      const { title, description, location, priority, status, adminNotes } = updateData;
+      if (title !== undefined) incident.title = title;
+      if (description !== undefined) incident.description = description;
+      if (location !== undefined) incident.location = location;
+      if (priority !== undefined) incident.priority = priority;
+      if (status !== undefined) incident.status = status;
+      if (adminNotes !== undefined) incident.adminNotes = adminNotes;
       incident.updatedBy = userId;
     }
 
     await incident.save();
     return await Incident.findById(incidentId)
-    .populate('createdBy', 'name email apartment')
-    .populate('updatedBy', 'name email');
+      .populate('createdBy', 'name email apartment')
+      .populate('updatedBy', 'name email');
   }
 
   async deleteIncident(incidentId, userRole, userId) {
     const incident = await Incident.findById(incidentId);
 
     if (!incident) {
-      throw new Error('Reclamo no encontrado');
+      throw this.createError('Reclamo no encontrado', 404);
     }
 
     // Solo el creador o admin pueden eliminar
     if (userRole === 'Inquilino' && incident.createdBy.toString() !== userId.toString()) {
-      throw new Error('No tienes permiso para eliminar este reclamo');
+      throw this.createError('No tienes permiso para eliminar este reclamo', 403);
     }
 
+    // Eliminamos primero los comentarios asociados para evitar registros huérfanos
+    await Comment.deleteMany({ incident: incidentId });
     await incident.deleteOne();
     return { message: 'Reclamo eliminado correctamente' };
   }

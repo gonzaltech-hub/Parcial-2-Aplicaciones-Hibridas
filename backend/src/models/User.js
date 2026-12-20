@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
     // Regex para validar formato de email
-    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Por favor ingrese un correo válido']
+    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/, 'Por favor ingrese un correo válido']
   },
   password: {
     type: String,

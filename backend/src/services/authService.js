@@ -2,32 +2,35 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
 class AuthService {
-  // Generar Token JWT que expira según lo configurado en .env
+  createError(message, statusCode) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+  }
+
   generateToken(id) {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRE
+      expiresIn: process.env.JWT_EXPIRE || '7d'
     });
   }
 
   async register(userData) {
-    const { name, email, password, apartment, role } = userData;
+    const { name, email, password, apartment } = userData;
 
-    // Verificar si el usuario ya existe
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
-      throw new Error('Ya existe un usuario registrado con este correo electrónico');
+      throw this.createError('Ya existe un usuario registrado con este correo electrónico', 409);
     }
 
-    // Crear usuario en la base de datos
+    // El registro público siempre asigna el rol Inquilino
     const user = await User.create({
       name,
       email,
       password,
       apartment,
-      role: role || 'Inquilino'
+      role: 'Inquilino'
     });
 
-    // Generamos el token para que quede logueado
     const token = this.generateToken(user._id);
 
     return {
@@ -43,18 +46,16 @@ class AuthService {
   }
 
   async login(email, password) {
-    // Buscar usuario por email
-    const user = await User.findOne({ email });
-    
+    const user = await User.findOne({ email: email.toLowerCase() });
+
     if (!user) {
-      throw new Error('Credenciales inválidas');
+      throw this.createError('Credenciales inválidas', 401);
     }
 
-    // Verificar contraseña usando el método del modelo
     const isPasswordValid = await user.comparePassword(password);
-    
+
     if (!isPasswordValid) {
-      throw new Error('Credenciales inválidas');
+      throw this.createError('Credenciales inválidas', 401);
     }
 
     const token = this.generateToken(user._id);
@@ -73,12 +74,18 @@ class AuthService {
 
   async getCurrentUser(userId) {
     const user = await User.findById(userId).select('-password');
-    
+
     if (!user) {
-      throw new Error('Usuario no encontrado');
+      throw this.createError('Usuario no encontrado', 404);
     }
 
-    return user;
+    return {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      apartment: user.apartment
+    };
   }
 }
 
