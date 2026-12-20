@@ -27,7 +27,7 @@ class CommentService {
     await this.verifyIncidentAccess(incidentId, userRole, userId);
 
     return await Comment.find({ incident: incidentId })
-      .populate('author', 'name email')
+      .populate('author', 'name email role')
       .sort({ createdAt: -1 });
   }
 
@@ -40,7 +40,7 @@ class CommentService {
       author: userId
     });
 
-    await comment.populate('author', 'name email');
+    await comment.populate('author', 'name email role');
     return comment;
   }
 
@@ -59,7 +59,7 @@ class CommentService {
 
     comment.text = text;
     await comment.save();
-    await comment.populate('author', 'name email');
+    await comment.populate('author', 'name email role');
 
     return comment;
   }
