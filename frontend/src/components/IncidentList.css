@@ -1,32 +1,35 @@
 .incident-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
-  padding-bottom: 40px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
 }
 
-/* Estado Vacío */
 .empty-state {
   text-align: center;
-  padding: 80px 20px;
-  background: white;
+  padding: 64px 24px;
+  background: var(--bg-card);
   border-radius: var(--radius);
-  border: 2px dashed #e2e8f0;
-  box-shadow: none;
+  border: 1px dashed var(--border-hover);
 }
 
 .empty-state h3 {
   color: var(--text-main);
-  font-size: 1.5rem;
-  margin-bottom: 12px;
-  font-weight: 700;
+  font-size: 1.125rem;
+  margin-bottom: 8px;
+  font-weight: 600;
 }
 
 .empty-state p {
   color: var(--text-secondary);
-  margin-bottom: 30px;
-  font-size: 1.1rem;
-  max-width: 400px;
+  margin-bottom: 24px;
+  font-size: 0.9375rem;
+  max-width: 380px;
   margin-left: auto;
   margin-right: auto;
+}
+
+@media (max-width: 480px) {
+  .incident-list {
+    grid-template-columns: 1fr;
+  }
 }

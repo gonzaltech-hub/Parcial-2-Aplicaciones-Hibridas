@@ -1,7 +1,6 @@
 .incident-form-page {
-  padding: 40px 0;
-  min-height: calc(100vh - 70px);
-  background-color: var(--bg-body);
+  padding: 40px 0 64px;
+  flex: 1;
 }
 
 .form-container {
@@ -10,45 +9,52 @@
 }
 
 .form-container h1 {
-  font-size: 2rem;
-  font-weight: 800;
+  font-size: 1.75rem;
+  font-weight: 700;
   color: var(--text-main);
-  margin-bottom: 8px;
-  text-align: center;
-  letter-spacing: -0.5px;
+  margin-bottom: 6px;
 }
 
 .form-container .subtitle {
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-  text-align: center;
-  font-size: 1.1rem;
+  margin-bottom: 28px;
 }
 
 .incident-form {
-  background: white;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid white;
+  background: var(--bg-card);
+  padding: 32px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .incident-form textarea {
   resize: vertical;
   min-height: 120px;
-  font-family: inherit;
   line-height: 1.6;
 }
 
 .form-actions {
   display: flex;
-  gap: 16px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid #f1f5f9;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
-.form-actions button {
-  flex: 1;
-  height: 48px;
+@media (max-width: 768px) {
+  .incident-form-page {
+    padding: 28px 0 48px;
+  }
+
+  .incident-form {
+    padding: 24px 20px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
 }

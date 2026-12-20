@@ -1,51 +1,56 @@
 .about-page {
-    padding: 40px 0;
-    min-height: calc(100vh - 70px); 
-    background-color: var(--bg-body);
+  padding: 40px 0 64px;
+  flex: 1;
 }
 
 .about-card {
-    max-width: 800px;
-    margin: 0 auto; 
-    
-    padding: 40px;
-    border-radius: var(--radius);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-lg);
-    border: 1px solid #e2e8f0;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
 }
 
 .about-card h1 {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--primary);
-    padding-bottom: 10px;
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
 }
 
 .about-card h3 {
-    color: var(--primary);
-    margin-top: 30px;
-    margin-bottom: 10px;
-    font-size: 1.2rem;
+  color: var(--text-main);
+  margin-top: 32px;
+  margin-bottom: 12px;
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
 
 .about-card p {
-    font-size: 1.1rem;
-    line-height: 1.7;
-    color: var(--text-main);
+  font-size: 0.975rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
 }
 
 .about-card ul {
-    list-style: disc;
-    margin-top: 15px;
-    margin-left: 20px;
-    padding-left: 0;
-    line-height: 1.6;
+  list-style: disc;
+  margin-top: 12px;
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.6;
 }
 
 .about-card li {
-    margin-bottom: 5px;
-    color: var(--text-secondary);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 768px) {
+  .about-card {
+    padding: 24px;
+  }
 }

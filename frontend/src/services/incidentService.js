@@ -51,6 +51,16 @@ const incidentService = {
   async getComments(incidentId) {
     const response = await api.get(`/incidents/${incidentId}/comments`);
     return response.data;
+  },
+
+  async updateComment(incidentId, commentId, text) {
+    const response = await api.put(`/incidents/${incidentId}/comments/${commentId}`, { text });
+    return response.data;
+  },
+
+  async deleteComment(incidentId, commentId) {
+    const response = await api.delete(`/incidents/${incidentId}/comments/${commentId}`);
+    return response.data;
   }
 };
 

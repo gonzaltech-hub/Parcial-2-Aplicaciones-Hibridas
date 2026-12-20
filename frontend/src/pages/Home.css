@@ -1,0 +1,164 @@
+.home-page {
+  padding: 48px 0 64px;
+  flex: 1;
+}
+
+.home-hero {
+  padding: 56px 48px;
+  margin-bottom: 48px;
+}
+
+.home-label {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.home-hero h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  max-width: 680px;
+  margin-bottom: 16px;
+}
+
+.home-hero p {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  max-width: 600px;
+  margin-bottom: 32px;
+  line-height: 1.65;
+}
+
+.home-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-section {
+  margin-bottom: 48px;
+}
+
+.home-section:last-child {
+  margin-bottom: 0;
+}
+
+.home-section-header {
+  margin-bottom: 24px;
+}
+
+.home-section-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.home-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 24px;
+}
+
+.home-role-card {
+  transition: border-color var(--transition);
+}
+
+.home-role-card:hover {
+  border-color: var(--border-hover);
+}
+
+.home-role-header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-role-card h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.home-role-card ul {
+  list-style: none;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+
+.home-role-card li {
+  padding-left: 16px;
+  position: relative;
+}
+
+.home-role-card li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+}
+
+.home-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.home-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color var(--transition);
+}
+
+.home-step-card:hover {
+  border-color: var(--border-hover);
+}
+
+.home-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-step-index {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.home-step-card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.home-step-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .home-page {
+    padding: 32px 0 48px;
+  }
+
+  .home-hero {
+    padding: 32px 24px;
+    margin-bottom: 32px;
+  }
+
+  .home-hero h1 {
+    font-size: 1.85rem;
+  }
+}

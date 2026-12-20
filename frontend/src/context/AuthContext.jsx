@@ -1,10 +1,8 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import authService from '../services/authService';
 
-// Creamos el contexto para compartir el estado del usuario en toda la app
 const AuthContext = createContext();
 
-// Hook personalizado
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -17,16 +15,45 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Al cargar la página, revisamos si ya había un usuario guardado en el navegador
+  // Valida el token contra el backend al cargar la app si existe sesión guardada
   useEffect(() => {
-    const storedUser = authService.getStoredUser();
-    if (storedUser) {
-      setUser(storedUser);
-    }
-    setLoading(false);
+    let isMounted = true;
+
+    const verifySession = async () => {
+      const token = authService.getToken();
+      if (!token) {
+        if (isMounted) {
+          setUser(null);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const currentUser = await authService.getCurrentUser();
+        if (isMounted) {
+          setUser(currentUser);
+          localStorage.setItem('user', JSON.stringify(currentUser));
+        }
+      } catch {
+        authService.logout();
+        if (isMounted) {
+          setUser(null);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    verifySession();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Función de Login
   const login = async (email, password) => {
     const data = await authService.login(email, password);
     setUser(data.user);
@@ -34,23 +61,19 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
-  const data = await authService.register(userData);
-
-  return data;
+    const data = await authService.register(userData);
+    return data;
   };
 
-  // Función de Salir: Limpia el estado y el almacenamiento local
   const logout = () => {
     authService.logout();
     setUser(null);
   };
 
-  // Función auxiliar para saber si es Admin
   const isAdmin = () => {
     return user?.role === 'Administrador';
   };
 
-  // Valores que exponemos a toda la aplicación
   const value = {
     user,
     login,

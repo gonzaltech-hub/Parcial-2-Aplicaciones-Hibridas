@@ -4,7 +4,6 @@ import incidentService from '../services/incidentService';
 import './IncidentForm.css';
 
 const NewIncident = () => {
-  // Inicializamos el formulario.
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -27,25 +26,36 @@ const NewIncident = () => {
     setError('');
     setLoading(true);
 
-    // Validaciones antes de enviar
-    if (formData.title.length < 3) {
+    const payload = {
+      title: formData.title.trim(),
+      description: formData.description.trim(),
+      location: formData.location.trim(),
+      priority: formData.priority
+    };
+
+    if (payload.title.length < 3) {
       setError('El título debe tener al menos 3 caracteres.');
       setLoading(false);
       return;
     }
 
-    if (formData.description.length < 10) {
+    if (payload.description.length < 10) {
       setError('La descripción debe tener al menos 10 caracteres.');
       setLoading(false);
       return;
     }
 
+    if (!payload.location) {
+      setError('La ubicación es obligatoria.');
+      setLoading(false);
+      return;
+    }
+
     try {
-      await incidentService.createIncident(formData);
-      // Si sale todo bien, volvemos al panel principal
+      await incidentService.createIncident(payload);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'No se pudo crear el reclamo. Intente nuevamente.');
+      setError(err.response?.data?.message || 'No se pudo crear el reclamo. Intentá nuevamente.');
     } finally {
       setLoading(false);
     }
@@ -56,7 +66,7 @@ const NewIncident = () => {
       <div className="container">
         <div className="form-container">
           <h1>Reportar Nuevo Reclamo</h1>
-          <p className="subtitle">Describe el problema de mantenimiento que encontraste.</p>
+          <p className="subtitle">Describí el problema de mantenimiento que encontraste.</p>
 
           <form onSubmit={handleSubmit} className="incident-form card">
             <div className="form-group">
@@ -83,7 +93,7 @@ const NewIncident = () => {
                 minLength={10}
                 maxLength={500}
                 rows={5}
-                placeholder="Proporciona detalles del problema (dónde está, qué pasó, etc)..."
+                placeholder="Detallá el problema (dónde está, qué pasó, etc.)..."
               />
             </div>
 

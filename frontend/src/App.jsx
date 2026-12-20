@@ -1,14 +1,32 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import About from './pages/About';
 import Dashboard from './pages/Dashboard';
 import NewIncident from './pages/NewIncident';
 import IncidentDetail from './pages/IncidentDetail';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminUsers from './pages/AdminUsers';
+
+// Evita volver a login o registro cuando ya existe una sesión activa
+const PublicOnlyRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="loading">Cargando...</div>;
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
 
 function App() {
   return (
@@ -20,13 +38,27 @@ function App() {
           <Navbar />
           
           <Routes>
-            {/* Rutas Públicas */}
+            {/* Rutas Públicas (FrontOffice) */}
+            <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/login"
+              element={
+                <PublicOnlyRoute>
+                  <Login />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicOnlyRoute>
+                  <Register />
+                </PublicOnlyRoute>
+              }
+            />
             
             {/* Rutas Privadas (Requieren estar logueado) */}
-            {/* Usamos PrivateRoute para bloquear el acceso si no hay token */}
             <Route
               path="/dashboard"
               element={
@@ -53,10 +85,28 @@ function App() {
                 </PrivateRoute>
               }
             />
+
+            {/* Rutas de BackOffice (Exclusivas para Administradores) */}
+            <Route
+              path="/admin"
+              element={
+                <PrivateRoute adminOnly={true}>
+                  <AdminDashboard />
+                </PrivateRoute>
+              }
+            />
+
+            <Route
+              path="/admin/users"
+              element={
+                <PrivateRoute adminOnly={true}>
+                  <AdminUsers />
+                </PrivateRoute>
+              }
+            />
             
-            {/* Redirecciones: Si entran a la raíz o a una ruta desconocida, van al Dashboard */}
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            {/* Cualquier ruta desconocida vuelve a la portada pública */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Footer />
         </div>

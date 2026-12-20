@@ -30,8 +30,13 @@ import api from './api';
 
   // Recuperar usuario guardado en localStorage
   getStoredUser() {
-    const user = localStorage.getItem('user');
-    return user ? JSON.parse(user) : null;
+    try {
+      const user = localStorage.getItem('user');
+      return user ? JSON.parse(user) : null;
+    } catch {
+      localStorage.removeItem('user');
+      return null;
+    }
   },
 
   getToken() {

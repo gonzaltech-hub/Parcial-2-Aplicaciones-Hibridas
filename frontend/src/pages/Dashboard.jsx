@@ -8,6 +8,7 @@ import './Dashboard.css';
 const Dashboard = () => {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   // Estado para los filtros
   const [filter, setFilter] = useState({ status: '', priority: '' });
   
@@ -21,10 +22,11 @@ const Dashboard = () => {
   const fetchIncidents = async () => {
     try {
       setLoading(true);
+      setError('');
       const data = await incidentService.getAllIncidents(filter);
       setIncidents(data);
-    } catch (error) {
-      console.error('Error al cargar reclamos:', error);
+    } catch (err) {
+      setError(err.response?.data?.message || 'No se pudieron cargar los reclamos.');
     } finally {
       setLoading(false);
     }
@@ -37,9 +39,14 @@ const Dashboard = () => {
     });
   };
 
-  // Callback para recargar la lista si se borra un elemento
-  const handleIncidentDeleted = () => {
-    fetchIncidents();
+  const handleDeleteIncident = async (incidentId) => {
+    try {
+      setError('');
+      await incidentService.deleteIncident(incidentId);
+      await fetchIncidents();
+    } catch (err) {
+      setError(err.response?.data?.message || 'No se pudo eliminar el reclamo.');
+    }
   };
 
   return (
@@ -82,13 +89,15 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {error && <div className="alert alert-error">{error}</div>}
+
         <div className="dashboard-content">
           {loading ? (
             <div className="loading">Cargando reclamos...</div>
           ) : (
             <IncidentList 
               incidents={incidents} 
-              onIncidentDeleted={handleIncidentDeleted}
+              onDeleteIncident={handleDeleteIncident}
             />
           )}
         </div>

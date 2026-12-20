@@ -1,55 +1,44 @@
 .dashboard {
-  padding: 40px 0;
-  min-height: calc(100vh - 70px);
+  padding: 40px 0 64px;
+  flex: 1;
 }
 
-/* Cabecera del Dashboard */
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
 }
 
 .dashboard-header h1 {
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: var(--text-main);
-  letter-spacing: -1px;
-  margin-bottom: 8px;
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
 
-.subtitle {
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  font-weight: 400;
-}
-
-/* Tarjeta de Filtros */
 .dashboard-filters {
-  background: white;
-  border: 1px solid #e2e8f0;
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 40px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
 }
 
 .dashboard-filters h3 {
-  font-size: 1rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-light);
-  font-weight: 700;
-  margin-bottom: 20px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
 .filters-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
 }
 
 .filters-grid .form-group {
@@ -57,7 +46,17 @@
 }
 
 .filters-grid label {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
   margin-bottom: 6px;
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 28px 0 48px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
 }

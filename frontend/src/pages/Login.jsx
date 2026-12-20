@@ -17,7 +17,6 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Maneja los cambios en los inputs del formulario
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -32,10 +31,8 @@ const Login = () => {
 
     try {
       await login(formData.email, formData.password);
-      // Si el login es exitoso, redirigimos al panel principal
       navigate('/dashboard');
     } catch (err) {
-      // Si falla, mostramos el mensaje del backend
       setError(err.response?.data?.message || 'Credenciales inválidas o error de conexión');
     } finally {
       setLoading(false);
@@ -63,31 +60,24 @@ const Login = () => {
 
           <div className="form-group">
             <label>Contraseña</label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <div className="password-field">
               <input
-                type={showPassword ? "text" : "password"}
+                type={showPassword ? 'text' : 'password'}
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 required
-                placeholder="Ingresa tu contraseña"
-                style={{ paddingRight: '40px', width: '100%' }} 
+                placeholder="Ingresá tu contraseña"
               />
-              <span
+              <button
+                type="button"
+                className="password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '10px',
-                  cursor: 'pointer',
-                  color: '#666',
-                  fontSize: '1.2rem',
-                  display: 'flex',
-                  alignItems: 'center'
-                }}
-                title={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
               >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </span>
+                {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
+              </button>
             </div>
           </div>
 
@@ -99,7 +89,7 @@ const Login = () => {
         </form>
 
         <p className="auth-footer">
-          ¿No tienes cuenta? <Link to="/register">Regístrate aca</Link>
+          ¿No tenés cuenta? <Link to="/register">Registrate acá</Link>
         </p>
       </div>
     </div>

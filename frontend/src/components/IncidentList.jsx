@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom';
 import IncidentCard from './IncidentCard';
 import './IncidentList.css';
 
-const IncidentList = ({ incidents, onIncidentDeleted }) => {
-  // Si la lista está vacía, mostramos un mensaje invitando a crear uno
+const IncidentList = ({ incidents, onDeleteIncident }) => {
   if (incidents.length === 0) {
     return (
       <div className="empty-state card">
@@ -16,14 +15,13 @@ const IncidentList = ({ incidents, onIncidentDeleted }) => {
     );
   }
 
-  // Si hay datos, recorremos el array y renderizamos una tarjeta por cada uno
   return (
     <div className="incident-list">
       {incidents.map((incident) => (
-        <IncidentCard 
-          key={incident._id} 
+        <IncidentCard
+          key={incident._id}
           incident={incident}
-          onDeleted={onIncidentDeleted}
+          onDelete={onDeleteIncident}
         />
       ))}
     </div>

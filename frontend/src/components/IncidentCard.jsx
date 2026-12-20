@@ -1,23 +1,18 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import incidentService from '../services/incidentService';
 import './IncidentCard.css';
 
-const IncidentCard = ({ incident, onDeleted }) => {
+const IncidentCard = ({ incident, onDelete }) => {
   const { user } = useAuth();
-  
-  // Permiso para borrar: Admin o el dueño del incidente
-  const canDelete = user?.role === 'Administrador' || incident.createdBy._id === user?.id;
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const handleDelete = async () => {
-    if (window.confirm('¿Estás seguro de que querés eliminar este reclamo?')) {
-      try {
-        await incidentService.deleteIncident(incident._id);
-        onDeleted();
-      } catch (error) {
-        alert('Error al eliminar el reclamo.');
-      }
-    }
+  // Permiso para borrar: Admin o el dueño del incidente
+  const canDelete = user?.role === 'Administrador' || incident.createdBy?._id === user?.id;
+
+  const handleConfirmDelete = async () => {
+    await onDelete(incident._id);
+    setConfirmingDelete(false);
   };
 
   const formatDate = (date) => {
@@ -52,7 +47,9 @@ const IncidentCard = ({ incident, onDeleted }) => {
         <div className="detail-item">
           <span className="detail-label">Reportado por:</span>
           <span className="detail-value">
-            {incident.createdBy.name} ({incident.createdBy.apartment})
+            {incident.createdBy
+              ? `${incident.createdBy.name} (${incident.createdBy.apartment})`
+              : 'Usuario eliminado'}
           </span>
         </div>
         <div className="detail-item">
@@ -74,9 +71,32 @@ const IncidentCard = ({ incident, onDeleted }) => {
         </Link>
         
         {canDelete && (
-          <button onClick={handleDelete} className="btn btn-danger btn-sm">
-            Eliminar
-          </button>
+          confirmingDelete ? (
+            <div className="confirm-actions">
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="btn btn-danger btn-sm"
+              >
+                Confirmar
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(false)}
+                className="btn btn-secondary btn-sm"
+              >
+                No
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              className="btn btn-danger btn-sm"
+            >
+              Eliminar
+            </button>
+          )
         )}
       </div>
     </div>

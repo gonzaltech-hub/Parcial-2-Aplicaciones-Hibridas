@@ -2,19 +2,25 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import incidentService from '../services/incidentService';
+import AdminStatusForm from '../components/AdminStatusForm';
+import CommentSection from '../components/CommentSection';
 import './IncidentDetail.css';
 
 const IncidentDetail = () => {
   const [incident, setIncident] = useState(null);
   const [comments, setComments] = useState([]);
-  const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    status: '',
-    adminNotes: ''
+  const [editingIncident, setEditingIncident] = useState(false);
+  const [savingIncident, setSavingIncident] = useState(false);
+  const [editError, setEditError] = useState('');
+  const [editSuccess, setEditSuccess] = useState('');
+  const [incidentForm, setIncidentForm] = useState({
+    title: '',
+    description: '',
+    location: '',
+    priority: 'Media'
   });
-  
+
   const { id } = useParams();
   const { isAdmin, user } = useAuth();
   const navigate = useNavigate();
@@ -33,10 +39,11 @@ const IncidentDetail = () => {
 
       setIncident(incidentData);
       setComments(commentsData);
-
-      setFormData({
-        status: incidentData.status,
-        adminNotes: incidentData.adminNotes || ''
+      setIncidentForm({
+        title: incidentData.title || '',
+        description: incidentData.description || '',
+        location: incidentData.location || '',
+        priority: incidentData.priority || 'Media'
       });
     } catch (error) {
       console.error('Error al cargar datos:', error);
@@ -46,40 +53,74 @@ const IncidentDetail = () => {
     }
   };
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
+  const handleIncidentFormChange = (e) => {
+    setIncidentForm({
+      ...incidentForm,
       [e.target.name]: e.target.value
     });
   };
 
-  // --- LÓGICA PARA ENVIAR COMENTARIO NUEVO ---
-  const handleCommentSubmit = async (e) => {
+  const handleTenantUpdate = async (e) => {
     e.preventDefault();
-    if (!newComment.trim()) return;
+    setEditError('');
+    setEditSuccess('');
+
+    const payload = {
+      title: incidentForm.title.trim(),
+      description: incidentForm.description.trim(),
+      location: incidentForm.location.trim(),
+      priority: incidentForm.priority
+    };
+
+    if (payload.title.length < 3) {
+      setEditError('El título debe tener al menos 3 caracteres.');
+      return;
+    }
+
+    if (payload.description.length < 10) {
+      setEditError('La descripción debe tener al menos 10 caracteres.');
+      return;
+    }
+
+    if (!payload.location) {
+      setEditError('La ubicación es obligatoria.');
+      return;
+    }
 
     try {
-      await incidentService.addComment(id, newComment);
-      setNewComment('');
-      
-      // Recargar solo los comentarios para ver el nuevo
-      const updatedComments = await incidentService.getComments(id);
-      setComments(updatedComments);
-    } catch (error) {
-      alert('No se pudo añadir el comentario.');
+      setSavingIncident(true);
+      const updated = await incidentService.updateIncident(id, payload);
+      setIncident(updated);
+      setEditingIncident(false);
+      setEditSuccess('Reclamo actualizado correctamente.');
+    } catch (err) {
+      setEditError(err.response?.data?.message || 'No se pudo actualizar el reclamo.');
+    } finally {
+      setSavingIncident(false);
     }
   };
 
-  // Lógica para que el admin actualice el estado
-  const handleUpdate = async (e) => {
-    e.preventDefault();
-    try {
-      await incidentService.updateIncident(id, formData);
-      setEditing(false);
-      fetchIncidentData();
-    } catch (error) {
-      alert('No se pudo actualizar el reclamo.');
-    }
+  const handleAdminUpdate = async (updatePayload) => {
+    const updated = await incidentService.updateIncident(id, updatePayload);
+    setIncident(updated);
+  };
+
+  const handleAddComment = async (text) => {
+    await incidentService.addComment(id, text);
+    const updatedComments = await incidentService.getComments(id);
+    setComments(updatedComments);
+  };
+
+  const handleUpdateComment = async (commentId, text) => {
+    await incidentService.updateComment(id, commentId, text);
+    const updatedComments = await incidentService.getComments(id);
+    setComments(updatedComments);
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    await incidentService.deleteComment(id, commentId);
+    const updatedComments = await incidentService.getComments(id);
+    setComments(updatedComments);
   };
 
   if (loading) {
@@ -89,6 +130,8 @@ const IncidentDetail = () => {
   if (!incident) {
     return <div className="loading">Reclamo no encontrado</div>;
   }
+
+  const isTenantOwner = !isAdmin() && incident.createdBy?._id === user?.id;
 
   const formatDate = (date) => {
     return new Date(date).toLocaleString('es-AR', {
@@ -120,162 +163,160 @@ const IncidentDetail = () => {
                 </span>
               </div>
             </div>
+
+            {isTenantOwner && !editingIncident && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditError('');
+                  setEditSuccess('');
+                  setEditingIncident(true);
+                }}
+                className="btn btn-secondary btn-sm"
+              >
+                Editar Reclamo
+              </button>
+            )}
           </div>
 
-          <div className="incident-detail-content">
-            <div className="detail-section">
-              <h3>Descripción</h3>
-              <p>{incident.description}</p>
-            </div>
-            <div className="detail-section">
-              <h3>Información</h3>
-              <div className="info-grid">
-                <div className="info-item">
-                  <span className="info-label">Ubicación:</span>
-                  <span className="info-value">{incident.location}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Reportado por:</span>
-                  <span className="info-value">
-                    {incident.createdBy.name} (Depto {incident.createdBy.apartment})
-                  </span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Creado:</span>
-                  <span className="info-value">{formatDate(incident.createdAt)}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Última actualización:</span>
-                  <span className="info-value">{formatDate(incident.updatedAt)}</span>
-                </div>
-              </div>
-            </div>
+          {editError && <div className="alert alert-error">{editError}</div>}
+          {editSuccess && <div className="alert alert-success">{editSuccess}</div>}
 
-            {isAdmin() && (
-              <div className="detail-section admin-section">
-                <h3>Acciones del Administrador</h3>
-                {!editing ? (
-                  <div>
-                    {incident.adminNotes && (
-                      <div style={{ 
-                        background: '#fff3cd', 
-                        padding: '12px', 
-                        borderRadius: '5px', 
-                        marginBottom: '12px',
-                        borderLeft: '4px solid #ffc107'
-                      }}>
-                        <strong>Notas actuales:</strong>
-                        <p style={{ margin: '5px 0 0 0' }}>{incident.adminNotes}</p>
-                      </div>
-                    )}
-                    <button onClick={() => setEditing(true)} className="btn btn-primary">
-                      Editar Estado y Notas
+          <div className="incident-detail-content">
+            {editingIncident && isTenantOwner ? (
+              <div className="detail-section">
+                <h3>Editar Datos del Reclamo</h3>
+                <form onSubmit={handleTenantUpdate}>
+                  <div className="form-group">
+                    <label>Título *</label>
+                    <input
+                      type="text"
+                      name="title"
+                      value={incidentForm.title}
+                      onChange={handleIncidentFormChange}
+                      required
+                      minLength={3}
+                      maxLength={100}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Descripción *</label>
+                    <textarea
+                      name="description"
+                      value={incidentForm.description}
+                      onChange={handleIncidentFormChange}
+                      required
+                      minLength={10}
+                      maxLength={500}
+                      rows="4"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Ubicación *</label>
+                    <input
+                      type="text"
+                      name="location"
+                      value={incidentForm.location}
+                      onChange={handleIncidentFormChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Prioridad</label>
+                    <select
+                      name="priority"
+                      value={incidentForm.priority}
+                      onChange={handleIncidentFormChange}
+                    >
+                      <option value="Baja">Baja</option>
+                      <option value="Media">Media</option>
+                      <option value="Alta">Alta</option>
+                    </select>
+                  </div>
+
+                  <div className="form-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIncidentForm({
+                          title: incident.title || '',
+                          description: incident.description || '',
+                          location: incident.location || '',
+                          priority: incident.priority || 'Media'
+                        });
+                        setEditError('');
+                        setEditingIncident(false);
+                      }}
+                      className="btn btn-secondary"
+                      disabled={savingIncident}
+                    >
+                      Cancelar
+                    </button>
+                    <button type="submit" className="btn btn-primary" disabled={savingIncident}>
+                      {savingIncident ? 'Guardando...' : 'Guardar Cambios'}
                     </button>
                   </div>
-                  ) : (
-                  <form onSubmit={handleUpdate} className="admin-form">
-                    <div className="form-group">
-                      <label>Nuevo Estado</label>
-                      <select
-                        name="status"
-                        value={formData.status}
-                        onChange={handleChange}
-                      >
-                        <option value="Reportado">Reportado</option>
-                        <option value="En Progreso">En Progreso</option>
-                        <option value="Resuelto">Resuelto</option>
-                      </select>
-                    </div>
-                    <div className="form-group">
-                      <label>Notas del Administrador</label>
-                      <textarea
-                        name="adminNotes"
-                        value={formData.adminNotes}
-                        onChange={handleChange}
-                        placeholder="Agrega notas sobre el progreso..."
-                        rows="4"
-                        style={{ width: '100%', padding: '10px', borderRadius: '5px', border: '1px solid #ddd' }}
-                      />
-                    </div>
-                    <div className="form-actions">
-                      <button
-                        type="button"
-                        onClick={() => setEditing(false)}
-                        className="btn btn-secondary"
-                      >
-                        Cancelar
-                      </button>
-                      <button type="submit" className="btn btn-primary">
-                        Guardar Cambios
-                      </button>
-                    </div>
-                  </form>
-                )}
+                </form>
               </div>
+            ) : (
+              <>
+                <div className="detail-section">
+                  <h3>Descripción</h3>
+                  <p>{incident.description}</p>
+                </div>
+
+                <div className="detail-section">
+                  <h3>Información</h3>
+                  <div className="info-grid">
+                    <div className="info-item">
+                      <span className="info-label">Ubicación:</span>
+                      <span className="info-value">{incident.location}</span>
+                    </div>
+                    <div className="info-item">
+                      <span className="info-label">Reportado por:</span>
+                      <span className="info-value">
+                        {incident.createdBy
+                          ? `${incident.createdBy.name} (Depto ${incident.createdBy.apartment})`
+                          : 'Usuario eliminado'}
+                      </span>
+                    </div>
+                    <div className="info-item">
+                      <span className="info-label">Creado:</span>
+                      <span className="info-value">{formatDate(incident.createdAt)}</span>
+                    </div>
+                    <div className="info-item">
+                      <span className="info-label">Última actualización:</span>
+                      <span className="info-value">{formatDate(incident.updatedAt)}</span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {isAdmin() && (
+              <AdminStatusForm incident={incident} onUpdate={handleAdminUpdate} />
             )}
 
             {!isAdmin() && incident.adminNotes && (
               <div className="detail-section">
                 <h3>Notas del Administrador</h3>
-                <div style={{ 
-                  background: '#e7f3ff', 
-                  padding: '12px', 
-                  borderRadius: '5px',
-                  borderLeft: '4px solid #0066cc'
-                }}>
+                <div className="tenant-admin-notes">
                   <p>{incident.adminNotes}</p>
                 </div>
               </div>
             )}
-            {/* --- COMENTARIOS --- */}
-            <div className="detail-section comments-section">
-              <h3>Actividad y Comentarios</h3>
-              
-              {/* Lista de Comentarios */}
-              <div className="comments-list" style={{ marginBottom: '20px' }}>
-                {comments.length === 0 ? (
-                  <p style={{ color: '#666', fontStyle: 'italic' }}>Aún no hay comentarios.</p>
-                ) : (
-                  comments.map((comment) => (
-                    <div key={comment._id} className="comment-item" style={{ 
-                      background: '#f8f9fa', 
-                      padding: '10px', 
-                      borderRadius: '8px', 
-                      marginBottom: '10px',
-                      borderLeft: comment.author._id === user?._id ? '4px solid #007bff' : '4px solid #ccc'
-                    }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#555' }}>
-                        <strong>{comment.author.name}</strong>
-                        <span>{formatDate(comment.createdAt)}</span>
-                      </div>
-                      <p style={{ margin: '5px 0 0 0' }}>{comment.text}</p>
-                    </div>
-                  ))
-                )}
-              </div>
 
-              {/* Formulario para Agregar Comentario */}
-              <form onSubmit={handleCommentSubmit} className="comment-form">
-                <div className="form-group">
-                  <textarea
-                    className="form-control"
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="Escribe una actualización o comentario..."
-                    rows="3"
-                    style={{ width: '100%', padding: '10px', borderRadius: '5px', border: '1px solid #ddd' }}
-                  />
-                </div>
-                <button 
-                  type="submit" 
-                  className="btn btn-primary" 
-                  disabled={!newComment.trim()}
-                  style={{ marginTop: '10px' }}
-                >
-                  Publicar Comentario
-                </button>
-              </form>
-            </div>
+            <CommentSection
+              comments={comments}
+              currentUser={user}
+              formatDate={formatDate}
+              onAddComment={handleAddComment}
+              onUpdateComment={handleUpdateComment}
+              onDeleteComment={handleDeleteComment}
+            />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
@@ -10,16 +10,24 @@ const Register = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    apartment: '',
-    role: 'Inquilino'
+    apartment: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const redirectTimerRef = useRef(null);
 
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -52,16 +60,16 @@ const Register = () => {
     try {
       await register(dataToSend);
       // Si el registro sale bien, mostramos éxito y redirección
-      setSuccessMessage('¡Cuenta creada correctamente! Serás redirigido a Iniciar Sesión.');
+      setSuccessMessage('Cuenta creada correctamente. Te redirigimos a Iniciar Sesión.');
       
       // Detenemos la carga y esperamos 2 segundos
       setLoading(false); 
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate('/login');
       }, 2000); 
 
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al registrarse. Intente nuevamente.');
+      setError(err.response?.data?.message || 'Error al registrarse. Intentá nuevamente.');
       setLoading(false);
     } 
   };
@@ -70,7 +78,7 @@ const Register = () => {
     <div className="auth-container">
       <div className="auth-card">
         <h1 className="auth-title">Crear Cuenta</h1>
-        <p className="auth-subtitle">Únete a la comunidad de tu edificio</p>
+        <p className="auth-subtitle">Sumate a la comunidad de tu edificio</p>
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
@@ -100,49 +108,41 @@ const Register = () => {
 
           <div className="form-group">
             <label>Contraseña *</label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <div className="password-field">
               <input
-                type={showPassword ? "text" : "password"}
+                type={showPassword ? 'text' : 'password'}
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 required
                 minLength={6}
                 placeholder="Mínimo 6 caracteres"
-                style={{ paddingRight: '40px', width: '100%' }}
               />
-              <span
+              <button
+                type="button"
+                className="password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '10px',
-                  cursor: 'pointer',
-                  color: '#666',
-                  fontSize: '1.2rem',
-                  display: 'flex',
-                  alignItems: 'center'
-                }}
-                title={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
               >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </span>
+                {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
+              </button>
             </div>
           </div>
 
           <div className="form-group">
             <label>Confirmar Contraseña *</label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <input
-                type={showPassword ? "text" : "password"}
+            <div className="password-field">
+              <input
+                type={showPassword ? 'text' : 'password'}
                 name="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
                 minLength={6}
-                placeholder="Repite la contraseña"
-                style={{ paddingRight: '40px', width: '100%' }}
+                placeholder="Repetí la contraseña"
               />
-          </div>
+            </div>
           </div>
 
           <div className="form-group">
@@ -157,18 +157,6 @@ const Register = () => {
             />
           </div>
 
-          <div className="form-group">
-            <label>Tipo de Usuario</label>
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-            >
-              <option value="Inquilino">Inquilino</option>
-              <option value="Administrador">Administrador</option>
-            </select>
-          </div>
-
           {error && <div className="error">{error}</div>}
           {successMessage && <div className="success-message">{successMessage}</div>}
 
@@ -178,7 +166,7 @@ const Register = () => {
         </form>
 
         <p className="auth-footer">
-          ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aca</Link>
+          ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión acá</Link>
         </p>
       </div>
     </div>

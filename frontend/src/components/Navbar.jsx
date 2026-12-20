@@ -1,57 +1,123 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FaTools } from 'react-icons/fa';
 import './Navbar.css';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
 
   const handleLogout = () => {
-  logout();
-   // Al salir, redirigimos al login
-  navigate('/login');
+    closeMenu();
+    logout();
+    navigate('/login');
   };
 
   return (
     <nav className="navbar">
       <div className="container navbar-content">
-        <Link to="/dashboard" className="navbar-brand">
-          <FaTools size={24} />
-          FixIt
+        <Link
+          to={user ? '/dashboard' : '/'}
+          className="navbar-brand"
+          onClick={closeMenu}
+        >
+          <img src="/fixit-icon.png" alt="FixIt" className="navbar-logo" />
+          <span>FixIt</span>
         </Link>
-        {user ? (
-          <div className="navbar-menu">
-            <Link to="/dashboard" className="navbar-link">
-              Panel Principal
-            </Link>
-            <Link to="/incidents/new" className="navbar-link">
-              Nuevo Reclamo
-            </Link>
-            <div className="navbar-user">
-              <span className="user-name">{user.name}</span>
-              <span className={`user-role badge badge-${user.role}`}>
-              {user.role}
-            </span>
-              <button onClick={handleLogout} className="btn btn-secondary btn-sm">
-                Cerrar sesión
-              </button>
+
+        <button
+          type="button"
+          className={`navbar-toggle ${menuOpen ? 'is-open' : ''}`}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuOpen}
+        >
+          <span className="hamburger-line" />
+          <span className="hamburger-line" />
+          <span className="hamburger-line" />
+        </button>
+
+        <div className={`navbar-collapse ${menuOpen ? 'is-open' : ''}`}>
+          {user ? (
+            <div className="navbar-menu">
+              <NavLink
+                to="/dashboard"
+                className="navbar-link"
+                onClick={closeMenu}
+              >
+                Panel Principal
+              </NavLink>
+              <NavLink
+                to="/incidents/new"
+                className="navbar-link"
+                onClick={closeMenu}
+              >
+                Nuevo Reclamo
+              </NavLink>
+              {user?.role === 'Administrador' && (
+                <>
+                  <NavLink
+                    to="/admin"
+                    end
+                    className="navbar-link"
+                    onClick={closeMenu}
+                  >
+                    BackOffice
+                  </NavLink>
+                  <NavLink
+                    to="/admin/users"
+                    className="navbar-link"
+                    onClick={closeMenu}
+                  >
+                    Usuarios
+                  </NavLink>
+                </>
+              )}
+              <div className="navbar-user">
+                <div className="navbar-user-info">
+                  <span className="user-name">{user.name}</span>
+                  <span className={`user-role badge badge-${user.role}`}>
+                    {user.role}
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="btn btn-secondary btn-sm"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
             </div>
-          </div>
           ) : (
-          // Si no esta logeado se muestra los botones de acceso
-          <div className="navbar-auth-links">
-            <Link to="/about" className="navbar-link">
-              ¿Qué es FixIt?
-            </Link>
-            <Link to="/login" className="btn btn-secondary">
-              Iniciar Sesión
-            </Link>
-            <Link to="/register" className="btn btn-primary">
-              Registrarse
-            </Link>
-          </div>
+            <div className="navbar-auth-links">
+              <NavLink to="/" end className="navbar-link" onClick={closeMenu}>
+                Inicio
+              </NavLink>
+              <NavLink to="/about" className="navbar-link" onClick={closeMenu}>
+                ¿Qué es FixIt?
+              </NavLink>
+              <div className="navbar-auth-actions">
+                <Link
+                  to="/login"
+                  className="btn btn-secondary btn-sm"
+                  onClick={closeMenu}
+                >
+                  Iniciar Sesión
+                </Link>
+                <Link
+                  to="/register"
+                  className="btn btn-primary btn-sm"
+                  onClick={closeMenu}
+                >
+                  Registrarse
+                </Link>
+              </div>
+            </div>
           )}
+        </div>
       </div>
     </nav>
   );
